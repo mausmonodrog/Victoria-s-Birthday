@@ -1,0 +1,481 @@
+/* ========================================================================== 
+   Variables de diseño y estilos artesanales para el sobre 3D y papel
+   ========================================================================== */
+   /* From Uiverse.io by absoluteSTrange */ 
+.card {
+ width: 190px;
+ height: 254px;
+ background: white;
+ border-radius: 30px;
+ transition: border-radius 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.shadow {
+ box-shadow:  0 0 25px rgba(224, 215, 215, 0.55),
+    0 0 60px rgba(228, 164, 164, 0.55),
+    0 0 110px #f3f1f18c;
+}
+
+
+   
+   .button-23 {
+  background-color: #ebc4c4;
+  
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: #7E4343;
+  cursor: pointer;
+  display: inline-block;
+  font-family: Circular, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20px;
+  margin: 0;
+  outline: none;
+  padding: 13px 23px;
+  position: relative;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition:
+    box-shadow 0.2s,
+    transform 0.1s;
+  user-select: none;
+  width: auto;
+}
+:root {
+  --bg-cream: #FAF5F0;
+  --paper-cream: #FFFDFB;
+  --rose-envelope-front: #E6C7C7;
+  --rose-envelope-side: #DFBBBB;
+  --rose-envelope-flap: #D5AAAA;
+  --rose-envelope-inside: #C79898;
+  --wax-base: #A86363;
+  --wax-highlight: #BE7979;
+  --wax-shadow: #7E4343;
+  --ink-color: #362D2D;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink-color);
+  font-family: 'Lora', Georgia, serif;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  /* Textura sutil de papel artesanal mediante ruido SVG inline */
+  background-image: radial-gradient(circle at 50% 25%, #FFFDFB 0%, #FAF5F0 55%, #F2E8DF 100%);
+}
+
+/* Sutil grano de papel en toda la pantalla */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.28;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.35'/%3E%3C/svg%3E");
+}
+
+/* Contenedor de perspectiva 3D para el sobre */
+.envelope-stage {
+  perspective: 1400px;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+}
+
+.envelope-wrapper {
+  position: relative;
+  width: min(90vw, 440px);
+  aspect-ratio: 1.48 / 1;
+  margin: 0 auto;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.65s ease;
+  border-radius: 6px;
+  box-shadow:
+    0 20px 45px -15px rgba(115, 66, 66, 0.22),
+    0 6px 16px -6px rgba(115, 66, 66, 0.12);
+}
+
+.envelope-wrapper:hover:not(.is-open) {
+  transform: translateY(-4px) scale(1.012);
+  box-shadow:
+    0 28px 55px -15px rgba(115, 66, 66, 0.28),
+    0 10px 22px -6px rgba(115, 66, 66, 0.15);
+}
+
+/* Interior del sobre */
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--rose-envelope-inside) 0%, #D9B4B4 100%);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* Tarjeta interna que asoma al abrir */
+.letter-preview-card {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 8%;
+  height: 82%;
+  background-color: var(--paper-cream);
+  border-radius: 4px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  transform: translateY(0);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  border: 1px solid rgba(200, 146, 146, 0.25);
+}
+
+.envelope-wrapper.is-open .letter-preview-card {
+  transform: translateY(-42%);
+}
+
+/* Solapas laterales e inferior del sobre (geometría con clip-path) */
+.envelope-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.pocket-left {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--rose-envelope-side) 0%, #D9B2B2 100%);
+  clip-path: polygon(0 0, 52% 52%, 0 100%);
+}
+
+.pocket-right {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(225deg, var(--rose-envelope-side) 0%, #D9B2B2 100%);
+  clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+}
+
+.pocket-bottom {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--rose-envelope-front) 0%, #E0BEBE 100%);
+  clip-path: polygon(0 100%, 50% 47%, 100% 100%);
+  filter: drop-shadow(0 -2px 5px rgba(115, 66, 66, 0.1));
+}
+
+/* Solapa superior animada en 3D */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 58%;
+  background: linear-gradient(180deg, #CFA1A1 0%, var(--rose-envelope-flap) 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s linear 0.25s;
+  z-index: 4;
+  filter: drop-shadow(0 4px 6px rgba(115, 66, 66, 0.14));
+}
+
+.envelope-wrapper.is-open .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+/* Sello de cera artesanal */
+.wax-seal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  /* Degradado cálido en tono palo de rosa oscuro / lacre */
+  background: radial-gradient(circle at 35% 30%, #b87a7a 0%, #925959 65%, #734141 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  /* Borde irregular sutil y relieve exterior */
+  box-shadow: 
+    0 6px 14px rgba(82, 43, 43, 0.28),
+    inset 0 2px 3px rgba(255, 235, 235, 0.35),
+    inset 0 -3px 6px rgba(58, 28, 28, 0.45);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+/* Aro interior estampado del sello */
+.wax-seal::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(250, 245, 240, 0.28);
+  box-shadow: 
+    inset 0 1px 2px rgba(58, 28, 28, 0.4),
+    0 1px 1px rgba(255, 235, 235, 0.2);
+  pointer-events: none;
+}
+
+/* Icono del pastel con efecto de grabado en cera */
+.seal-icon {
+  width: 36px;
+  height: 36px;
+  /* Color crema suave translúcido para simular el relieve */
+  color: rgba(250, 245, 240, 0.85);
+  filter: drop-shadow(0 1px 1px rgba(58, 28, 28, 0.55));
+  transition: transform 0.3s ease;
+}
+
+.seal-icon path:not(.stroke-only),
+.seal-icon rect {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.seal-icon .stroke-only {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Micro-interacción al pasar el cursor */
+.wax-seal:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+  box-shadow: 
+    0 8px 18px rgba(82, 43, 43, 0.35),
+    inset 0 2px 4px rgba(255, 235, 235, 0.45),
+    inset 0 -3px 6px rgba(58, 28, 28, 0.45);
+}
+
+.wax-seal:hover .seal-icon {
+  transform: scale(1.04);
+}
+/* ========================================================================
+   Carta desplegada (Vista de lectura editorial)
+   ======================================================================== */
+.letter-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background-color: rgba(250, 245, 240, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+  padding: 1.5rem 1rem 3rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+@media (min-width: 640px) {
+  .letter-modal-backdrop {
+    padding: 3rem 1.5rem 4rem;
+  }
+}
+
+.letter-modal-backdrop.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.letter-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 660px;
+  background-color: var(--paper-cream);
+  border-radius: 4px;
+  padding: 2.25rem 1.75rem 2.75rem;
+  margin: auto 0;
+  box-shadow:
+    0 25px 60px -15px rgba(92, 56, 56, 0.16),
+    0 4px 16px -4px rgba(92, 56, 56, 0.08),
+    inset 0 0 0 1px rgba(200, 146, 146, 0.25);
+  transform: translateY(36px) scale(0.97);
+  opacity: 0;
+  transition:
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+    opacity 0.65s ease 0.1s;
+}
+
+@media (min-width: 640px) {
+  .letter-sheet {
+    padding: 3.75rem 4rem 4rem;
+  }
+}
+
+.letter-modal-backdrop.is-visible .letter-sheet {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+/* Marco interior editorial fino */
+.letter-inner-frame {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(200, 146, 146, 0.22);
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+/* Animación suave de entrada para los bloques de texto de la carta */
+.stagger-item {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.letter-modal-backdrop.is-visible .stagger-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.letter-modal-backdrop.is-visible .stagger-1 { transition-delay: 0.22s; }
+.letter-modal-backdrop.is-visible .stagger-2 { transition-delay: 0.32s; }
+.letter-modal-backdrop.is-visible .stagger-3 { transition-delay: 0.42s; }
+.letter-modal-backdrop.is-visible .stagger-4 { transition-delay: 0.52s; }
+.letter-modal-backdrop.is-visible .stagger-5 { transition-delay: 0.62s; }
+
+/* Estilos de impresión limpios por si desean guardar la carta en PDF */
+@media print {
+  body { background: #fff; }
+  .paper-grain, #envelopeView, #closeLetterBtn { display: none !important; }
+  .letter-modal-backdrop {
+    position: static;
+    opacity: 1 !important;
+    background: none;
+    padding: 0;
+  }
+  .letter-sheet {
+    box-shadow: none;
+    transform: none !important;
+    opacity: 1 !important;
+    max-width: 100%;
+  }
+  .stagger-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Escenario 3D */
+.flip-scene {
+  width: 100%;
+  max-width: 520px;
+  min-height: 440px; /* Ajusta según el largo de tu texto */
+  perspective: 1400px; /* Controla qué tan pronunciado es el ángulo 3D */
+  margin: 2rem auto;
+}
+
+/* Contenedor que gira */
+.card-inner {
+  position: relative;
+  width: 100%;
+  min-height: 440px;
+  transition: transform 0.85s cubic-bezier(0.34, 1.25, 0.64, 1); /* Giro suave con ligero rebote natural */
+  transform-style: preserve-3d;
+}
+
+/* Clase que activa el giro */
+.card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+/* Estilos compartidos de ambas caras de la hoja */
+.card-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden; /* Soporte Safari / iOS */
+  background: #fffdfb;
+  border: 1px solid #ead8d8;
+  border-radius: 12px;
+  padding: 2.5rem 2.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 
+    0 12px 30px rgba(146, 89, 89, 0.12),
+    0 0 40px rgba(230, 199, 199, 0.35);
+}
+
+/* El reverso empieza ya volteado de espaldas */
+.card-back {
+  transform: rotateY(180deg);
+  background: #faf5f0; /* Un tono crema ligeramente distinto para diferenciar el reverso del papel */
+}
+
+/* Tipografía y detalles internos */
+.card-content {
+  color: #4a3535;
+  font-family: 'Lora', Georgia, serif;
+  line-height: 1.75;
+}
+
+.date {
+  display: block;
+  font-size: 0.85rem;
+  color: #925959;
+  margin-bottom: 1rem;
+  letter-spacing: 0.04em;
+}
+
+.card-content h2,
+.card-content h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.7rem;
+  color: #734141;
+  margin-bottom: 1rem;
+}
+
+.signature {
+  margin-top: 1.5rem;
+  font-style: italic;
+}
+
+/* Botón minimalista para voltear */
+.flip-btn {
+  align-self: flex-end;
+  background: transparent;
+  border: 1px solid #d8b8b8;
+  color: #925959;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.flip-btn:hover {
+  background: #925959;
+  color: #fffdfb;
+  border-color: #925959;
+  transform: translateY(-1px);
+}
+   
+}
